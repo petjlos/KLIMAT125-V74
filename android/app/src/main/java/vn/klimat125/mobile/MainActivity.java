@@ -1,8 +1,14 @@
 package vn.klimat125.mobile;
 import android.app.*;import android.os.*;import android.content.*;import android.net.Uri;import android.webkit.*;import android.view.*;import android.widget.*;import org.json.JSONObject;
 public class MainActivity extends Activity {
+ private android.media.MediaPlayer alarm; private boolean alarmRequested=false, foreground=false;
+ private void syncAlarm(){boolean play=foreground&&alarmRequested;try{if(play){if(alarm==null){alarm=android.media.MediaPlayer.create(this,R.raw.alarm);if(alarm!=null)alarm.setLooping(true);}if(alarm!=null&&!alarm.isPlaying())alarm.start();}else if(alarm!=null){alarm.pause();alarm.seekTo(0);}}catch(Exception e){if(alarm!=null){alarm.release();alarm=null;}}}
+ public class AlarmBridge {@JavascriptInterface public void setAlarm(boolean active){runOnUiThread(()->{alarmRequested=active;syncAlarm();});}}
+ @Override protected void onResume(){super.onResume();foreground=true;syncAlarm();}
+ @Override protected void onPause(){foreground=false;syncAlarm();super.onPause();}
+ @Override protected void onDestroy(){foreground=false;if(alarm!=null){alarm.release();alarm=null;}super.onDestroy();}
  private WebView web; private ValueCallback<Uri[]> photoCallback; private static final int PICK_PHOTO=72; private static final int SCAN=71; private static final String PKG="de.markusfisch.android.binaryeye";
- @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(true);web.getSettings().setMediaPlaybackRequiresUserGesture(true);web.setWebViewClient(new WebViewClient(){
+ @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);web.addJavascriptInterface(new AlarmBridge(),"KlimatAudio");setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.getSettings().setAllowFileAccess(false);web.getSettings().setAllowContentAccess(true);web.getSettings().setMediaPlaybackRequiresUserGesture(true);web.setWebViewClient(new WebViewClient(){
  @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest q){return route(q.getUrl());}
  @Override public boolean shouldOverrideUrlLoading(WebView v,String u){return route(Uri.parse(u));}
  });web.setWebChromeClient(new WebChromeClient(){
