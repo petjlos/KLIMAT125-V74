@@ -1,10 +1,7 @@
-KLIMAT 125 V7.6 — SOURCE CHƯA BIÊN DỊCH
+KLIMAT 125 V7.7 — SOURCE CHƯA BIÊN DỊCH
 
-Sửa: kết nối API LAN bên trong app, không mở Safari/Chrome; iOS dùng Shortcuts trả kết quả và Vision đọc ảnh, Android dùng Binary Eye và ZXing đọc ảnh. Giữ alarm native V7.5, TEST nhiệt, offline, 20 sự cố.
+Một nút TẠI CHỖ/TỪ XA: mở app mặc định TẠI CHỖ, bấm để mở trình quét QR trực tiếp. iOS gọi phím tắt KLIMAT QR, Android gọi Binary Eye. Không còn quét ảnh, dán link hay menu phụ. Hủy hoặc QR sai/không kết nối được thì quay về TẠI CHỖ. Nhấn TỪ XA khi đang kết nối để ngắt phiên điện thoại và trở về mô hình độc lập (không dừng hoặc đổi vị trí điều khiển PC tự động). Khi kết nối thành công, nếu PC đang dừng và còn TẠI CHỖ, app yêu cầu chuyển vị trí PC sang TỪ XA; không vượt liên động khi máy đang chạy.
 
-iPhone: KLIMAT QR gồm Quét mã QR/mã vạch -> Dừng và xuất kết quả (kết quả quét). Xóa Mở URL. Cấp quyền Mạng cục bộ khi được hỏi (Cài đặt -> Quyền riêng tư & bảo mật -> Mạng cục bộ -> KLIMAT 125).
-Android: cài Binary Eye cho quét camera, quét ảnh không cần Binary Eye.
-PC: chạy V6.8 đã cập nhật V7.5, trang admin-v68, chọn đúng IPv4 LAN và QR ĐIỀU KHIỂN (không dùng QR Cloudflare hoặc offline). QR phải có khóa pair; không bỏ xác thực. Cùng Wi-Fi, cổng 8765, chỉ dùng LAN tin cậy vì HTTP không mã hóa.
+iOS: phím tắt KLIMAT QR gồm Quét mã QR/mã vạch -> Dừng và xuất kết quả (kết quả quét). Không có Mở URL. Cho phép mạng cục bộ. Android: cài Binary Eye từ CH Play. PC V6.8 đã cập nhật V7.5; dùng đúng QR ĐIỀU KHIỂN có pair trong admin-v68, cùng Wi-Fi tin cậy. Không mở Safari/Chrome.
 
-Build: giải nén vào repo cũ, git pull trước khi sao chép source mới, git add -A, git commit -m "KLIMAT V7.6 In-app QR", git push origin main. Actions -> Artifacts KLIMAT125_V76_APK và KLIMAT125_V76_IPA_needs_signing. IPA cần ký hợp lệ.
-Không cần sửa Safari hoặc tắt HTTPS-only. Không cần cập nhật lại PC nếu đã cài patch V7.5. Chưa build native hoặc kiểm thử điện thoại thật.
+Build: chép source vào repo KLIMAT125_GitHub, git add -A, git commit -m "KLIMAT V7.7 single QR button", git push origin main. GitHub Actions -> Artifacts KLIMAT125_V77_APK và KLIMAT125_V77_IPA_needs_signing. IPA cần ký hợp lệ. Không cần cập nhật PC nếu đã dùng V7.5. Chưa build hoặc kiểm thử native trên điện thoại thật.

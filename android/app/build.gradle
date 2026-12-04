@@ -2,7 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'vn.klimat125.mobile'
  compileSdk 35
- defaultConfig { applicationId 'vn.klimat125.mobile'; minSdk 23; targetSdk 35; versionCode 76; versionName '7.6' }
+ defaultConfig { applicationId 'vn.klimat125.mobile'; minSdk 23; targetSdk 35; versionCode 77; versionName '7.7' }
 }
 
-dependencies { implementation "com.google.zxing:core:3.5.3" }

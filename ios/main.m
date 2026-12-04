@@ -1,10 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 #import <AVFoundation/AVFoundation.h>
-#import <PhotosUI/PhotosUI.h>
-#import <Vision/Vision.h>
-#import <ImageIO/ImageIO.h>
-@interface Root : UIViewController <WKNavigationDelegate, WKScriptMessageHandler, PHPickerViewControllerDelegate, NSURLSessionTaskDelegate>
+@interface Root : UIViewController <WKNavigationDelegate, WKScriptMessageHandler, NSURLSessionTaskDelegate>
 - (BOOL)handleShortcutCallback:(NSURL *)url;
 @end
 @implementation Root { WKWebView *_web; NSString *_scanNonce; AVAudioPlayer *_alarm; BOOL _alarmRequested; NSURLSession *_net; }
@@ -44,6 +41,11 @@ static BOOL lanHost(NSString *host) {
     [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
     if (self.view.window && !self.presentedViewController) [self presentViewController:alert animated:YES completion:nil];
 }
+- (void)scanCancelled:(NSString *)message {
+    NSData *data=[NSJSONSerialization dataWithJSONObject:@[message] options:0 error:nil];
+    NSString *json=[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    if(json) [_web evaluateJavaScript:[NSString stringWithFormat:@"window.klimatScanCancelled.apply(null,%@)",json] completionHandler:nil];
+}
 - (void)scanWithShortcuts {
     _scanNonce=NSUUID.UUID.UUIDString;
     NSURLComponents *c=[NSURLComponents componentsWithString:@"shortcuts://x-callback-url/run-shortcut"];
@@ -53,7 +55,7 @@ static BOOL lanHost(NSString *host) {
         [NSURLQueryItem queryItemWithName:@"x-error" value:[@"klimat125://qr/error?nonce=" stringByAppendingString:_scanNonce]]];
     // NSURLComponents leaves '+' unescaped; our fixed callback inputs contain none.
     [[UIApplication sharedApplication] openURL:c.URL options:@{} completionHandler:^(BOOL ok){
-        if(!ok){self->_scanNonce=nil; [self notice:@"Không mở được Phím tắt. Cài ứng dụng Phím tắt của Apple, tạo KLIMAT QR hoặc chọn QUÉT QR TỪ ẢNH."];}
+        if(!ok){self->_scanNonce=nil; [self scanCancelled:@"Không mở được Phím tắt. Cài hoặc kiểm tra KLIMAT QR."]; [self notice:@"Không mở được Phím tắt. Cài ứng dụng Phím tắt của Apple và tạo KLIMAT QR."];}
     }];
 }
 - (BOOL)handleShortcutCallback:(NSURL *)url {
@@ -63,35 +65,18 @@ static BOOL lanHost(NSString *host) {
     for(NSURLQueryItem *q in c.queryItems){if([q.name isEqualToString:@"nonce"]) nonce=q.value; if([q.name isEqualToString:@"result"]) result=q.value;}
     if(!_scanNonce||![_scanNonce isEqualToString:nonce]) return NO;
     _scanNonce=nil;
-    if([url.path isEqualToString:@"/cancel"]) return YES;
+    if([url.path isEqualToString:@"/cancel"]){[self scanCancelled:@"Đã hủy quét QR. TẠI CHỖ."];return YES;}
     if(![url.path isEqualToString:@"/success"]||result.length==0||result.length>4096){
-        dispatch_async(dispatch_get_main_queue(),^{[self notice:@"Không nhận được QR. Trong KLIMAT QR, dùng Quét mã QR → Dừng và xuất kết quả (hoặc để tác vụ quét cuối cùng). Không dùng Mở URL. Có thể chọn ảnh thay thế."];});return YES;
+        [self scanCancelled:@"Không nhận được kết quả QR. Kiểm tra phím tắt KLIMAT QR."]; dispatch_async(dispatch_get_main_queue(),^{[self notice:@"Trong KLIMAT QR, dùng Quét mã QR → Dừng và xuất kết quả. Không dùng Mở URL."];});return YES;
     }
     NSData *data=[NSJSONSerialization dataWithJSONObject:@[result] options:0 error:nil];
     NSString *json=[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-    if(json) [_web evaluateJavaScript:[NSString stringWithFormat:@"window.klimatScanned.apply(null,%@)",json] completionHandler:^(id value,NSError *error){if(error||![value isKindOfClass:NSNumber.class]||![value boolValue]) [self notice:@"QR không hợp lệ hoặc không phải mã kết nối PC KLIMAT V6.8."];}];
+    if(json) [_web evaluateJavaScript:[NSString stringWithFormat:@"window.klimatScanned.apply(null,%@)",json] completionHandler:^(id value,NSError *error){if(error){[self scanCancelled:@"Không nhận được kết quả QR."];return;}if(![value isKindOfClass:NSNumber.class]||![value boolValue]) [self notice:@"QR không hợp lệ hoặc không phải mã kết nối PC KLIMAT V6.8."];}];
     return YES;
-}
-- (void)pickQRPhoto {
-    PHPickerConfiguration *config=[[PHPickerConfiguration alloc] init];config.filter=PHPickerFilter.imagesFilter;config.selectionLimit=1;PHPickerViewController *picker=[[PHPickerViewController alloc]initWithConfiguration:config];picker.delegate=self;[self presentViewController:picker animated:YES completion:nil];
-}
-- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results {
-    [picker dismissViewControllerAnimated:YES completion:nil];NSItemProvider *provider=results.firstObject.itemProvider;if(!provider)return;
-    [provider loadObjectOfClass:UIImage.class completionHandler:^(id<NSItemProviderReading> object,NSError *error){
-        NSMutableArray *values=[NSMutableArray array];UIImage *image=[(id)object isKindOfClass:UIImage.class]?(UIImage *)object:nil;
-        if(image){
-            // Normalize EXIF orientation and bound working size before Vision.
-            CGFloat scale=MIN(1.0,2400.0/MAX(image.size.width,image.size.height));CGSize size=CGSizeMake(MAX(1,image.size.width*scale),MAX(1,image.size.height*scale));
-            UIGraphicsImageRendererFormat *format=[UIGraphicsImageRendererFormat defaultFormat];format.scale=1;UIGraphicsImageRenderer *renderer=[[UIGraphicsImageRenderer alloc] initWithSize:size format:format];UIImage *upright=[renderer imageWithActions:^(UIGraphicsImageRendererContext *ctx){[image drawInRect:(CGRect){CGPointZero,size}];}];
-            VNDetectBarcodesRequest *request=[VNDetectBarcodesRequest new];request.symbologies=@[VNBarcodeSymbologyQR];VNImageRequestHandler *handler=[[VNImageRequestHandler alloc]initWithCGImage:upright.CGImage options:@{}];
-            if([handler performRequests:@[request] error:nil])for(VNBarcodeObservation *ob in request.results){if(ob.payloadStringValue.length&&ob.payloadStringValue.length<4096)[values addObject:ob.payloadStringValue];}
-        }
-        NSData *data=[NSJSONSerialization dataWithJSONObject:@[values] options:0 error:nil];NSString *json=[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding];dispatch_async(dispatch_get_main_queue(),^{if(json)[self->_web evaluateJavaScript:[NSString stringWithFormat:@"window.klimatPhotoResults.apply(null,%@)",json] completionHandler:nil];});
-    }];
 }
 - (void)webView:(WKWebView*)w decidePolicyForNavigationAction:(WKNavigationAction*)a decisionHandler:(void (^)(WKNavigationActionPolicy))done {
     NSURL *u=a.request.URL;
-    if([u.scheme isEqualToString:@"klimat-scan"]){done(WKNavigationActionPolicyCancel);if([u.host isEqualToString:@"scan"])[self scanWithShortcuts];else if([u.host isEqualToString:@"photo"])[self pickQRPhoto];return;}
+    if([u.scheme isEqualToString:@"klimat-scan"]){done(WKNavigationActionPolicyCancel);if([u.host isEqualToString:@"scan"])[self scanWithShortcuts];return;}
     if([u.absoluteString isEqualToString:@"about:blank"]||[u.host isEqualToString:@"klimat.invalid"]){done(WKNavigationActionPolicyAllow);return;}
     done(WKNavigationActionPolicyCancel);
 }

@@ -23,7 +23,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>7.6</string>
+	<string>7.7</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -36,7 +36,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>76</string>
+	<string>77</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>MinimumOSVersion</key>
@@ -46,12 +46,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSCameraUsageDescription</key>
-	<string>Chụp mã QR điều khiển máy tính KLIMAT 125.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kết nối máy tính KLIMAT 125 cùng Wi-Fi để điều khiển mô phỏng.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Chọn ảnh có mã QR để kết nối máy tính KLIMAT 125.</string>
 	<key>UIDeviceFamily</key>
 	<array>
 		<integer>1</integer>
