@@ -1,10 +1,11 @@
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 #import <AVFoundation/AVFoundation.h>
+#import "KlimatBle.h"
 @interface Root : UIViewController <WKNavigationDelegate, WKScriptMessageHandler, NSURLSessionTaskDelegate>
 - (BOOL)handleShortcutCallback:(NSURL *)url;
 @end
-@implementation Root { WKWebView *_web; NSString *_scanNonce; AVAudioPlayer *_alarm; BOOL _alarmRequested; NSURLSession *_net; }
+@implementation Root { WKWebView *_web; NSString *_scanNonce; AVAudioPlayer *_alarm; BOOL _alarmRequested; NSURLSession *_net; KlimatBle *_ble; }
 - (void)syncAlarm { BOOL play=_alarmRequested && UIApplication.sharedApplication.applicationState==UIApplicationStateActive; if(!play){[_alarm stop];_alarm.currentTime=0;return;} if(_alarm.isPlaying)return; NSError *error=nil; AVAudioSession *session=AVAudioSession.sharedInstance; [session setCategory:AVAudioSessionCategoryPlayback error:&error]; [session setActive:YES error:&error]; if(!_alarm){NSURL *u=[[NSBundle mainBundle] URLForResource:@"alarm" withExtension:@"wav"]; if(u)_alarm=[[AVAudioPlayer alloc] initWithContentsOfURL:u error:&error]; _alarm.numberOfLoops=-1;} [_alarm play]; }
 - (void)alarmLifecycle:(NSNotification *)note { if([note.name isEqualToString:UIApplicationWillResignActiveNotification]){[_alarm stop];_alarm.currentTime=0;}else [self syncAlarm]; }
 static BOOL lanHost(NSString *host) {
@@ -20,6 +21,8 @@ static BOOL lanHost(NSString *host) {
 - (void)netRequest:(NSDictionary *)q {
     NSNumber *ident=q[@"id"];if(![ident isKindOfClass:NSNumber.class])return;
     NSString *host=q[@"host"],*path=q[@"path"],*token=q[@"token"];id body=q[@"body"];
+    if([path isEqualToString:@"/disconnect"]){[_ble close];return;}
+    if([q[@"transport"] isEqualToString:@"ble"]){if(!_ble)_ble=[KlimatBle new];[_ble request:q completion:^(NSInteger status,NSDictionary *payload){[self netResult:ident status:status payload:payload];}];return;}
     if(!lanHost(host)||![@[@"/api/pair",@"/api/state",@"/api/command"] containsObject:path]||![token isKindOfClass:NSString.class]||token.length>256){[self netResult:ident status:400 payload:@{@"error":@"Địa chỉ hoặc yêu cầu LAN không hợp lệ."}];return;}
     BOOL get=[path isEqualToString:@"/api/state"];if(!get&&![body isKindOfClass:NSDictionary.class]){[self netResult:ident status:400 payload:@{@"error":@"Thiếu dữ liệu yêu cầu."}];return;}
     NSURL *url=[NSURL URLWithString:[NSString stringWithFormat:@"http://%@:8765%@",host,path]];NSMutableURLRequest *req=[NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:5];req.HTTPMethod=get?@"GET":@"POST";[req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];[req setValue:token forHTTPHeaderField:@"X-Klimat-Token"];if(!get)req.HTTPBody=[NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
@@ -71,7 +74,7 @@ static BOOL lanHost(NSString *host) {
     }
     NSData *data=[NSJSONSerialization dataWithJSONObject:@[result] options:0 error:nil];
     NSString *json=[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
-    if(json) [_web evaluateJavaScript:[NSString stringWithFormat:@"window.klimatScanned.apply(null,%@)",json] completionHandler:^(id value,NSError *error){if(error){[self scanCancelled:@"Không nhận được kết quả QR."];return;}if(![value isKindOfClass:NSNumber.class]||![value boolValue]) [self notice:@"QR không hợp lệ hoặc không phải mã kết nối PC KLIMAT V6.8."];}];
+    if(json) [_web evaluateJavaScript:[NSString stringWithFormat:@"window.klimatScanned.apply(null,%@)",json] completionHandler:^(id value,NSError *error){if(error){[self scanCancelled:@"Không nhận được kết quả QR."];return;}if(![value isKindOfClass:NSNumber.class]||![value boolValue]) [self notice:@"QR không hợp lệ hoặc không phải mã kết nối PC KLIMAT."];}];
     return YES;
 }
 - (void)webView:(WKWebView*)w decidePolicyForNavigationAction:(WKNavigationAction*)a decisionHandler:(void (^)(WKNavigationActionPolicy))done {

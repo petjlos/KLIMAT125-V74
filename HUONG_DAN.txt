@@ -1,7 +1,14 @@
-KLIMAT 125 V7.7 — SOURCE CHƯA BIÊN DỊCH
+KLIMAT 125 V7.8 - LAN + BLUETOOTH BLE (MÃ NGUỒN THỬ NGHIỆM)
 
-Một nút TẠI CHỖ/TỪ XA: mở app mặc định TẠI CHỖ, bấm để mở trình quét QR trực tiếp. iOS gọi phím tắt KLIMAT QR, Android gọi Binary Eye. Không còn quét ảnh, dán link hay menu phụ. Hủy hoặc QR sai/không kết nối được thì quay về TẠI CHỖ. Nhấn TỪ XA khi đang kết nối để ngắt phiên điện thoại và trở về mô hình độc lập (không dừng hoặc đổi vị trí điều khiển PC tự động). Khi kết nối thành công, nếu PC đang dừng và còn TẠI CHỖ, app yêu cầu chuyển vị trí PC sang TỪ XA; không vượt liên động khi máy đang chạy.
+1. Mỗi máy tính dùng PC V6.9. Chỉ một QR, chứa IP (nếu có), khóa pair và UUID BLE. App mặc định TẠI CHỖ, nút duy nhất mở Shortcuts trên iOS hoặc Binary Eye trên Android. Ưu tiên LAN; nếu lỗi kết nối mạng khi ghép nối hoặc đọc trạng thái thì dùng BLE. Không tự gửi lại lệnh điều khiển khi kết quả không chắc chắn. QR 0.0.0.0 đi thẳng BLE. QR in lúc có IP vẫn có thể dùng BLE khi không có IP. Cùng mã QR nếu giữ khóa; thu hồi quyền tạo khóa/UUID mới. Chỉ dùng trong phạm vi gần và cho mô phỏng.
 
-iOS: phím tắt KLIMAT QR gồm Quét mã QR/mã vạch -> Dừng và xuất kết quả (kết quả quét). Không có Mở URL. Cho phép mạng cục bộ. Android: cài Binary Eye từ CH Play. PC V6.8 đã cập nhật V7.5; dùng đúng QR ĐIỀU KHIỂN có pair trong admin-v68, cùng Wi-Fi tin cậy. Không mở Safari/Chrome.
+2. GitHub: giải nén tạm rồi chép nội dung source vào thư mục đang liên kết repo (giữ .git). git add -A; git commit -m "KLIMAT V7.8 LAN BLE"; git push origin main. Actions có 3 job android, ios, windows_ble. Tải 3 artifact:
+- KLIMAT125_V78_APK: giải nén và cài app-debug.apk. Android cần Binary Eye (cài sẵn trước khi ra biển). Cho phép Thiết bị ở gần; Android <= 11 cần quyền Vị trí và có thể cần bật dịch vụ Vị trí để quét BLE.
+- KLIMAT125_V78_IPA_needs_signing: giải nén, ký IPA hợp lệ và cài. iOS cần Shortcuts KLIMAT QR gồm Quét mã QR/mã vạch -> Dừng và xuất kết quả (không Mở URL). Cho phép Bluetooth và Mạng cục bộ khi được hỏi.
+- KLIMAT125_V69_WINDOWS_BLE: giải nén TOÀN BỘ nội dung vào thư mục ble/bin trong PC V6.9, có KlimatBle.exe và DLL đi kèm. Không chỉ chép exe. Chạy START.bat.
 
-Build: chép source vào repo KLIMAT125_GitHub, git add -A, git commit -m "KLIMAT V7.7 single QR button", git push origin main. GitHub Actions -> Artifacts KLIMAT125_V77_APK và KLIMAT125_V77_IPA_needs_signing. IPA cần ký hợp lệ. Không cần cập nhật PC nếu đã dùng V7.5. Chưa build hoặc kiểm thử native trên điện thoại thật.
+3. Chuẩn bị khi còn Internet: tải đủ 3 artifact và cài sẵn ứng dụng, phím tắt, Binary Eye, Python 3.9+. Không cần tải thư viện hay truy cập GitHub lúc vận hành. Giữ PC bật và START.bat chạy. Nếu máy không có .NET SDK vẫn dùng được artifact Windows self-contained.
+
+4. Kiểm thử: tắt Wi-Fi trên cả hai máy, bật Bluetooth, quét QR từ PC. Cửa sổ CMD phải hiển thị BLE advertising Started (hoặc trạng thái quảng bá phù hợp); điện thoại báo PC · BLUETOOTH · ĐIỀU KHIỂN. Chạy CHUẨN BỊ, START/STOP theo điều kiện, thử lỗi và khắc phục, kiểm tra cả PC và điện thoại. Nếu BLE không kết nối được, xem log CMD, quyền Bluetooth, kết quả build; không tắt bảo vệ. Nếu bật lại LAN, ngắt phiên và quét lại QR để ưu tiên LAN. Không tự động chuyển lại LAN giữa phiên BLE.
+
+5. Phạm vi: kiểm tra API Python thực tế qua loopback và giao diện Chromium với cầu nối BLE GIẢ LẬP đã đạt. Chưa biên dịch native ba nền tảng, chưa kiểm thử quảng bá/đọc/ghi GATT thật hoặc loa thật. BLE dùng AES-CBC/HMAC với khóa QR và challenge mỗi yêu cầu; chưa kiểm toán bảo mật. LAN HTTP cũ không mã hóa; chỉ dùng mạng tin cậy, không công khai QR. Chương trình là mô phỏng đào tạo, không điều khiển công suất hoặc thiết bị thật. Còi trong app vẫn chỉ đảm bảo thiết kế lúc app mở, không có push khi khóa màn hình.

@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 android {
  namespace 'vn.klimat125.mobile'
  compileSdk 35
- defaultConfig { applicationId 'vn.klimat125.mobile'; minSdk 23; targetSdk 35; versionCode 77; versionName '7.7' }
+ defaultConfig { applicationId 'vn.klimat125.mobile'; minSdk 23; targetSdk 35; versionCode 78; versionName '7.8' }
 }
 

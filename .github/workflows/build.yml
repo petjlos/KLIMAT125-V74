@@ -1,8 +1,8 @@
-name: Build KLIMAT125 V7.7 Android and iOS
+name: Build KLIMAT125 V7.8 Android iOS and Windows BLE
 on:
   workflow_dispatch:
   push:
-    paths: ['android/**','ios/**','.github/workflows/build.yml']
+    paths: ['android/**','ios/**','windows-ble/**','.github/workflows/build.yml']
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -20,8 +20,9 @@ jobs:
       - run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V77_APK
+          name: KLIMAT125_V78_APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
   ios:
     runs-on: macos-15
     steps:
@@ -29,5 +30,19 @@ jobs:
       - run: bash ios/build_ipa.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V77_IPA_needs_signing
-          path: ios/build/KLIMAT125_V77_needs_signing.ipa
+          name: KLIMAT125_V78_IPA_needs_signing
+          path: ios/build/KLIMAT125_V78_needs_signing.ipa
+          if-no-files-found: error
+  windows_ble:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish windows-ble/KlimatBle.csproj -c Release -r win-x64 --self-contained true -o ble-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KLIMAT125_V69_WINDOWS_BLE
+          path: ble-out/
+          if-no-files-found: error
