@@ -1,4 +1,4 @@
-name: Build KLIMAT125 V7.5 Android and iOS
+name: Build KLIMAT125 V7.6 Android and iOS
 on:
   workflow_dispatch:
   push:
@@ -20,7 +20,7 @@ jobs:
       - run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V75_APK
+          name: KLIMAT125_V76_APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
   ios:
     runs-on: macos-15
@@ -29,5 +29,5 @@ jobs:
       - run: bash ios/build_ipa.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V75_IPA_needs_signing
-          path: ios/build/KLIMAT125_V75_needs_signing.ipa
+          name: KLIMAT125_V76_IPA_needs_signing
+          path: ios/build/KLIMAT125_V76_needs_signing.ipa
