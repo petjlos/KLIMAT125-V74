@@ -1,0 +1,25 @@
+KLIMAT 125 V7.4 — SOURCE CHƯA BIÊN DỊCH
+
+1. iPhone: cài Phím tắt của Apple. Tạo phím tắt tên KLIMAT QR.
+   Tác vụ: Quét mã QR/mã vạch (Scan QR/Bar Code). Sau đó thêm Dừng và xuất kết quả (Stop and Output) với đầu ra là kết quả quét (hoặc để tác vụ quét là tác vụ cuối).
+   QUAN TRỌNG: bỏ Mở URL ở phím tắt cũ; app nhận result qua x-callback-url, kiểm tra mã, rồi mở panel PC bằng Safari. Không cần tạo link iCloud mới trừ khi muốn chia sẻ phím tắt cho người khác.
+   Bấm TỪ XA -> QUÉT QR · SHORTCUTS. Khi được hỏi, cấp quyền chạy phím tắt/camera. Quét QR do PC V6.8 tạo.
+   QUÉT QR TỪ ẢNH vẫn hoạt động độc lập với Shortcuts. Ảnh được xử lý cục bộ.
+2. Android: TỪ XA -> QUÉT QR · BINARY EYE. Cài Binary Eye từ CH Play nếu chưa có: https://play.google.com/store/apps/details?id=de.markusfisch.android.binaryeye
+   Hoặc QUÉT QR TỪ ẢNH, không cần Binary Eye. Sau khi nhận QR hợp lệ, app mở panel PC bằng trình duyệt.
+3. PC giữ V6.8 nhưng phải cập nhật web/mobile.html và web/mobile.js từ gói PC MobileFix V7.4. Chạy START.bat. QR chứa khóa truy cập; chỉ chia sẻ người tin cậy. Cùng LAN, không duyệt. Mô phỏng offline không cần mạng/PC; cảnh báo trong app khi đang mở, không phải push nền. Không điều khiển thiết bị thật.
+4. Tạo APK/IPA bằng GitHub Actions:
+   - Tạo repository mới (khuyên dùng private), giải nén ZIP, mở thư mục gốc bằng Git Bash/PowerShell.
+   - git init -b main
+   - git add -A
+   - git commit -m "KLIMAT 125 V7.4"
+   - git remote add origin https://github.com/TEN_TAI_KHOAN/TEN_REPO.git
+   - git push -u origin main
+   - Actions -> Build KLIMAT125 V7.4 Android and iOS -> nếu chưa chạy, Run workflow.
+   - Khi cả hai job thành công, tải Artifacts KLIMAT125_V74_APK và KLIMAT125_V74_IPA_needs_signing. Giải nén từng artifact.
+   - APK debug có chữ ký debug. IPA cần ký lại với chứng chỉ/provisioning phù hợp trước khi cài iPhone (ví dụ công cụ ký tương thích bạn có quyền dùng).
+   - Không đưa chứng chỉ/khóa riêng lên repo. Không cam kết workflow thành công cho đến khi build thật.
+5. Build local Android: JDK17 + Gradle8.9 + Android SDK35: gradle -p android assembleDebug. iOS macOS có Xcode: bash ios/build_ipa.sh.
+6. Kiểm thử: source và cấu trúc được kiểm tra tĩnh, chưa build native, chưa test iPhone/Android thật. Máy chủ Python và panel PC giữ nguyên; cập nhật giao diện mobile do PC phục vụ.
+
+7. V7.4: Bật âm báo một lần khi hệ điều hành yêu cầu. Còi dao động liên tục khi còn lỗi thực tế/giả lập, không tắt khi nhấn Đã đọc hoặc khi RESET bị từ chối. Khi khắc phục hết lỗi, còi tự dừng; khóa bảo vệ vẫn cần RESET. TEST QUÁ NHIỆT gọi đúng lỗi hot (bộ sấy) như PC. Cảm biến nhiệt độ (t°) giữ chức năng chuyển kênh cũ nhưng không ghi Tại chỗ/Từ xa. Còi hoạt động khi ứng dụng/trình duyệt đang mở; không cam kết khi chạy nền/khóa máy.
