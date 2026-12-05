@@ -1,11 +1,27 @@
-name: Build KLIMAT125 V7.8 Android iOS and Windows BLE
+name: Build KLIMAT125 V7.9 PC Android iOS
 on:
-  workflow_dispatch:
   push:
-    paths: ['android/**','ios/**','windows-ble/**','.github/workflows/build.yml']
+    branches: [main]
+    paths: ['PC/**', 'Mobile/**', '.github/workflows/build.yml']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Build target'
+        type: choice
+        options: [all, ios, android, pc]
+        default: all
+      ios_runner:
+        description: 'macOS runner for iOS'
+        type: choice
+        options: [macos-15-intel, macos-15, macos-26-intel]
+        default: macos-15-intel
+permissions:
+  contents: read
 jobs:
   android:
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'android'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,32 +33,61 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p android assembleDebug
+      - run: gradle -p Mobile/android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V78_APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: KLIMAT125_V79_APK
+          path: Mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   ios:
-    runs-on: macos-15
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'ios'
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: bash ios/build_ipa.sh
+      - name: Compile and package iOS
+        run: bash Mobile/ios/build_ipa.sh 2>&1 | tee ios-build.log
+        shell: bash
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V78_IPA_needs_signing
-          path: ios/build/KLIMAT125_V78_needs_signing.ipa
+          name: KLIMAT125_V79_IPA_needs_signing
+          path: Mobile/ios/build/KLIMAT125_V79_needs_signing.ipa
           if-no-files-found: error
-  windows_ble:
+      - name: Save build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KLIMAT125_V79_iOS_build_log
+          path: ios-build.log
+          if-no-files-found: ignore
+  pc:
+    if: github.event_name == 'push' || inputs.target == 'all' || inputs.target == 'pc'
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet publish windows-ble/KlimatBle.csproj -c Release -r win-x64 --self-contained true -o ble-out
+      - name: Build self-contained BLE service
+        run: dotnet publish PC/ble/KlimatBle.csproj -c Release -r win-x64 --self-contained true -o ble-out
+      - name: Verify and stage complete PC package
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'ble-out/KlimatBle.exe')) { throw 'Missing KlimatBle.exe' }
+          New-Item -ItemType Directory -Path dist/PC -Force | Out-Null
+          Copy-Item PC/* dist/PC -Recurse -Force
+          Remove-Item dist/PC/ble/obj -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item dist/PC/ble/bin -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path dist/PC/ble/bin -Force | Out-Null
+          Copy-Item ble-out/* dist/PC/ble/bin -Recurse -Force
+          if (!(Test-Path 'dist/PC/START.bat')) { throw 'Missing START.bat' }
+          if (!(Test-Path 'dist/PC/ble/bin/KlimatBle.exe')) { throw 'Missing staged BLE executable' }
+          foreach ($f in @('pairing.local.json','pairing.tmp','config.json','telegram.json','telegram.local.json')) {
+            Remove-Item (Join-Path 'dist/PC' $f) -Force -ErrorAction SilentlyContinue
+          }
       - uses: actions/upload-artifact@v4
         with:
-          name: KLIMAT125_V69_WINDOWS_BLE
-          path: ble-out/
+          name: KLIMAT125_V69_PC_READY
+          path: dist/PC/
           if-no-files-found: error

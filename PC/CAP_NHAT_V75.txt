@@ -1,0 +1,1 @@
+Dừng START.bat. Sao lưu rồi chép model.py và 4 file trong web/ vào đúng thư mục KLIMAT125_V68 hiện tại. Không thay server.py hay khóa QR. Chạy lại START.bat; Ctrl+F5 PC, đóng/mở lại trang mobile. Còi chỉ kêu khi còn lỗi hiện tại; khóa RESET giữ nguyên. Chế độ quét QR mở trình duyệt nên cần bật âm báo trong trình duyệt.

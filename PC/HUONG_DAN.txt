@@ -1,0 +1,10 @@
+KLIMAT 125 PC V6.9 - LAN + BLE
+Chay START.bat hoac START_PC.bat o thu muc goc.
+Can Python 3.9+. Bo BLE da build can co tai ble/bin/KlimatBle.exe kem DLL.
+Neu tai PC_READY: giai nen day du goi, chay START.bat.
+Neu co bo source FULL: doc HUONG_DAN.txt o thu muc goc, chay CAI_BLE_TU_ZIP.bat.
+Trang quan ly QR: http://127.0.0.1:8765/admin-v69
+Mot QR chua khoa LAN va BLE. Khong chia se QR/ pairing.local.json cong khai.
+Khong can Internet de mo phong va dieu khien BLE sau khi da cai day du.
+Giu PC chay, Bluetooth bat. LAN tin cay; khong mo port ra Internet.
+Chi mo phong dao tao. Chua kiem thu BLE tren thiet bi that.

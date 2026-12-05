@@ -1,14 +1,52 @@
-KLIMAT 125 V7.8 - LAN + BLUETOOTH BLE (MÃ NGUỒN THỬ NGHIỆM)
+KLIMAT 125 FULL - PC V6.9 + Mobile V7.9
+====================================
+Mot thu muc duy nhat: F:\N\KLIMAT125_FULL
+  PC/            Ma nguon Python, panel web, BLE Windows
+  Mobile/android Ma nguon Android
+  Mobile/ios     Ma nguon iOS
+  .github/       Workflow build 3 nen tang
+  START_PC.bat   Khoi dong PC
+  CAI_BLE_TU_ZIP.bat  Cai bo BLE tu ZIP da build
+  CAP_NHAT_GITHUB.bat  Cap nhat repo cu (petjlos/KLIMAT125-V74)
 
-1. Mỗi máy tính dùng PC V6.9. Chỉ một QR, chứa IP (nếu có), khóa pair và UUID BLE. App mặc định TẠI CHỖ, nút duy nhất mở Shortcuts trên iOS hoặc Binary Eye trên Android. Ưu tiên LAN; nếu lỗi kết nối mạng khi ghép nối hoặc đọc trạng thái thì dùng BLE. Không tự gửi lại lệnh điều khiển khi kết quả không chắc chắn. QR 0.0.0.0 đi thẳng BLE. QR in lúc có IP vẫn có thể dùng BLE khi không có IP. Cùng mã QR nếu giữ khóa; thu hồi quyền tạo khóa/UUID mới. Chỉ dùng trong phạm vi gần và cho mô phỏng.
+A. Giai nen ZIP vao F:\N\KLIMAT125_FULL (PC, Mobile va .github nam ngay ben trong).
+   Sao luu code cu, dung chuong trinh cu. Neu can giu QR, chep file pairing.local.json
+   cua PC V6.9 cu vao PC/ truoc khi chay. File chua khoa dieu khien, khong chia se.
+   Chay CAP_NHAT_GITHUB.bat, xem thay doi va xac nhan Y. Script giu lich su commit,
+   khong force push. Neu co loi thi dung lai, doc loi. Khong xoa thu muc .git.
+   GitHub: https://github.com/petjlos/KLIMAT125-V74/actions
 
-2. GitHub: giải nén tạm rồi chép nội dung source vào thư mục đang liên kết repo (giữ .git). git add -A; git commit -m "KLIMAT V7.8 LAN BLE"; git push origin main. Actions có 3 job android, ios, windows_ble. Tải 3 artifact:
-- KLIMAT125_V78_APK: giải nén và cài app-debug.apk. Android cần Binary Eye (cài sẵn trước khi ra biển). Cho phép Thiết bị ở gần; Android <= 11 cần quyền Vị trí và có thể cần bật dịch vụ Vị trí để quét BLE.
-- KLIMAT125_V78_IPA_needs_signing: giải nén, ký IPA hợp lệ và cài. iOS cần Shortcuts KLIMAT QR gồm Quét mã QR/mã vạch -> Dừng và xuất kết quả (không Mở URL). Cho phép Bluetooth và Mạng cục bộ khi được hỏi.
-- KLIMAT125_V69_WINDOWS_BLE: giải nén TOÀN BỘ nội dung vào thư mục ble/bin trong PC V6.9, có KlimatBle.exe và DLL đi kèm. Không chỉ chép exe. Chạy START.bat.
+B. Workflow "Build KLIMAT125 V7.9 PC Android iOS" tu chay khi push.
+   Hoac Run workflow, target=all. iOS macos-15-intel mac dinh.
+   Neu iOS bi huy, Run workflow moi, target=ios, chon macos-15 hoac macos-26-intel.
+   Neu co loi compile, doc Compile and package iOS hoac artifact iOS_build_log.
+   Neu job bi huy khi chua co runner, se khong co log; kiem tra quota va runner.
+   Build artifacts khi thanh cong:
+    KLIMAT125_V79_APK                   (app-debug.apk)
+    KLIMAT125_V79_IPA_needs_signing      (IPA arm64 can ky hop le)
+    KLIMAT125_V69_PC_READY              (PC day du, BLE exe + DLL)
+    KLIMAT125_V79_iOS_build_log          (log chan doan, neu job da chay)
 
-3. Chuẩn bị khi còn Internet: tải đủ 3 artifact và cài sẵn ứng dụng, phím tắt, Binary Eye, Python 3.9+. Không cần tải thư viện hay truy cập GitHub lúc vận hành. Giữ PC bật và START.bat chạy. Nếu máy không có .NET SDK vẫn dùng được artifact Windows self-contained.
+C. PC: co the dung lai ZIP WINDOWS_BLE cua V7.8 da build thanh cong (ma nguon BLE
+   khong doi). Chay CAI_BLE_TU_ZIP.bat, chon ZIP WINDOWS_BLE cu hoac PC_READY moi.
+   Script dua exe va DLL vao PC/ble/bin; khong thay code PC. Can Python 3.9+.
+   Bat Bluetooth, chay START_PC.bat. http://127.0.0.1:8765/admin-v69
+   Neu LAN khong co IP, QR 0.0.0.0 van chua khoa va UUID BLE. Giu QR bi mat.
 
-4. Kiểm thử: tắt Wi-Fi trên cả hai máy, bật Bluetooth, quét QR từ PC. Cửa sổ CMD phải hiển thị BLE advertising Started (hoặc trạng thái quảng bá phù hợp); điện thoại báo PC · BLUETOOTH · ĐIỀU KHIỂN. Chạy CHUẨN BỊ, START/STOP theo điều kiện, thử lỗi và khắc phục, kiểm tra cả PC và điện thoại. Nếu BLE không kết nối được, xem log CMD, quyền Bluetooth, kết quả build; không tắt bảo vệ. Nếu bật lại LAN, ngắt phiên và quét lại QR để ưu tiên LAN. Không tự động chuyển lại LAN giữa phiên BLE.
+D. Android: cai APK, cai Binary Eye, cap quyen thiet bi o gan (Android <=11 co the
+   can quyen Vi tri). iOS: ky IPA voi chung chi/profile hop le va cai; cap quyen
+   Bluetooth va Mang cuc bo. Phim tat KLIMAT QR gom Quet QR/ma vach -> Dung va xuat
+   ket qua (khong Mo URL). Ca hai mac dinh TAI CHO, nhan nut de quet QR ket noi.
+   LAN uu tien, BLE du phong; mot nut, mot QR, khong quet anh, khong chuyen Safari.
+   Co the ngat ket noi va quet lai khi doi duong truyen. PC phai dang chay.
+   Co Internet lan dau de cai app va tool; khi da cai, BLE khong can Internet.
 
-5. Phạm vi: kiểm tra API Python thực tế qua loopback và giao diện Chromium với cầu nối BLE GIẢ LẬP đã đạt. Chưa biên dịch native ba nền tảng, chưa kiểm thử quảng bá/đọc/ghi GATT thật hoặc loa thật. BLE dùng AES-CBC/HMAC với khóa QR và challenge mỗi yêu cầu; chưa kiểm toán bảo mật. LAN HTTP cũ không mã hóa; chỉ dùng mạng tin cậy, không công khai QR. Chương trình là mô phỏng đào tạo, không điều khiển công suất hoặc thiết bị thật. Còi trong app vẫn chỉ đảm bảo thiết kế lúc app mở, không có push khi khóa màn hình.
+E. Kiem thu thuc te: bat Bluetooth ca hai; tat Wi-Fi, du lieu di dong; quet QR;
+   xac nhan PC - BLUETOOTH - DIEU KHIEN. Thu CHUAN BI, START/STOP, su co va khac phuc.
+   Co bao lien tuc khi con loi, tu tat khi het loi. RESET chi giai tru bao ve.
+   Khong dung chuong trinh mo phong de dieu khien thiet bi that. BLE pham vi gan.
+
+Ghi chu build: V7.8 tren GitHub da build Android va Windows BLE, iOS Cancelled
+(khong co log compile). V7.9 doi runner, them log va build theo nen tang; chinh
+kich thuoc ghi GATT iOS theo WriteWithResponse. Chua build native V7.9, chua
+kiem thu BLE that. Khong khang dinh da sua loi compile khi chua co log.

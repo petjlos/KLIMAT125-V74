@@ -1,0 +1,1 @@
+{"id": "./?remote=1", "name": "KLIMAT 125 PC", "short_name": "KLIMAT PC", "lang": "vi", "start_url": "./?remote=1", "scope": "./", "display": "standalone", "background_color": "#101e2d", "theme_color": "#101e2d", "icons": [{"src": "icon192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}], "orientation": "any"}

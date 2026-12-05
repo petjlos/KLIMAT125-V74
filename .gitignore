@@ -1,0 +1,23 @@
+# Local PC configuration and pairing secrets (never publish QR keys)
+**/pairing.local.json
+**/pairing.tmp
+**/config.json
+**/telegram.json
+**/telegram.local.json
+**/__pycache__/
+*.py[cod]
+# Compiled output, logs, downloaded installation packages
+PC/ble/bin/
+PC/ble/obj/
+Mobile/android/.gradle/
+Mobile/android/**/build/
+Mobile/android/local.properties
+Mobile/ios/build/
+dist/
+*.apk
+*.ipa
+*.zip
+*.log
+*.p12
+*.mobileprovision
+Downloads/
