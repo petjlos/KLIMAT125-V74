@@ -13,7 +13,7 @@ plutil -lint "$APP/Info.plist"
 echo '=== Compile arm64 iOS ==='
 xcrun --sdk iphoneos clang -arch arm64 -target arm64-apple-ios15.0 -isysroot "$SDK" -fobjc-arc -fblocks -Os main.m KlimatBle.m -framework CoreBluetooth -framework Security -framework UIKit -framework WebKit -framework Foundation -framework CoreGraphics -framework AVFoundation -o "$APP/KLIMAT125"
 test -s "$APP/KLIMAT125"
-xcrun lipo -verify_arch arm64 "$APP/KLIMAT125"
+xcrun lipo "$APP/KLIMAT125" -verify_arch arm64
 echo '=== Ad-hoc package (requires device signing) ==='
 codesign --force --sign - "$APP"
 codesign --verify "$APP"
